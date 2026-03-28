@@ -19,6 +19,7 @@ func RenderPerennialBranches(perennials gitdomain.LocalBranchNames) string {
 
 func RenderTOML(data configdomain.PartialConfig) string {
 	result := strings.Builder{}
+	result.WriteString("#:schema https://raw.githubusercontent.com/git-town/git-town/refs/heads/main/docs/git-town.schema.json\n\n")
 	result.WriteString("# See https://www.git-town.com/configuration-file for details\n")
 
 	// keep-sorted start
@@ -141,9 +142,15 @@ func RenderTOML(data configdomain.PartialConfig) string {
 	}
 
 	proposalBreadcrumb, hasProposalBreadcrumb := data.ProposalBreadcrumb.Get()
-	if hasProposalBreadcrumb {
+	proposalBreadcrumbDirection, hasProposalBreadcrumbDirection := data.ProposalBreadcrumbDirection.Get()
+	if hasProposalBreadcrumb || hasProposalBreadcrumbDirection {
 		result.WriteString("\n[propose]\n")
-		result.WriteString(fmt.Sprintf("breadcrumb = %q\n", proposalBreadcrumb))
+		if hasProposalBreadcrumb {
+			result.WriteString(fmt.Sprintf("breadcrumb = %q\n", proposalBreadcrumb))
+		}
+		if hasProposalBreadcrumbDirection {
+			result.WriteString(fmt.Sprintf("breadcrumb-direction = %q\n", proposalBreadcrumbDirection))
+		}
 	}
 
 	deleteTrackingBranch, hasDeleteTrackingBranch := data.ShipDeleteTrackingBranch.Get()

@@ -69,7 +69,6 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		perennialRegex              Option[configdomain.PerennialRegex]
 		proposalBreadcrumb          Option[configdomain.ProposalBreadcrumb]
 		proposalBreadcrumbDirection Option[configdomain.ProposalBreadcrumbDirection]
-		proposalBreadcrumbStyle     Option[configdomain.ProposalBreadcrumbStyle]
 		pushBranches                Option[configdomain.PushBranches]
 		pushHook                    Option[configdomain.PushHook]
 		shareNewBranches            Option[configdomain.ShareNewBranches]
@@ -220,12 +219,8 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 			proposalBreadcrumb, err = configdomain.ParseProposalBreadcrumb(*data.Propose.Breadcrumb, messages.ConfigFile)
 			ec.Check(err)
 		}
-		if data.Propose.Direction != nil {
-			proposalBreadcrumbDirection, err = configdomain.ParseProposalBreadcrumbDirection(*data.Propose.Direction, messages.ConfigFile)
-			ec.Check(err)
-		}
-		if data.Propose.Style != nil {
-			proposalBreadcrumbStyle, err = configdomain.ParseProposalBreadcrumbStyle(*data.Propose.Style, messages.ConfigFile)
+		if data.Propose.BreadcrumbDirection != nil {
+			proposalBreadcrumbDirection, err = configdomain.ParseProposalBreadcrumbDirection(*data.Propose.BreadcrumbDirection, messages.ConfigFile)
 			ec.Check(err)
 		}
 	}
@@ -300,6 +295,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		ForgejoToken:                None[forgedomain.ForgejoToken](),
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,
+		DisplayDialogs:              None[configdomain.DisplayDialogs](),
 		DisplayTypes:                displayTypes,
 		DryRun:                      None[configdomain.DryRun](),
 		UnknownBranchType:           unknownBranchType,
@@ -325,7 +321,6 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		PerennialRegex:              perennialRegex,
 		ProposalBreadcrumb:          proposalBreadcrumb,
 		ProposalBreadcrumbDirection: proposalBreadcrumbDirection,
-		ProposalBreadcrumbStyle:     proposalBreadcrumbStyle,
 		PushBranches:                pushBranches,
 		PushHook:                    pushHook,
 		ShareNewBranches:            shareNewBranches,

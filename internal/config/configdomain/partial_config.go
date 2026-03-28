@@ -27,6 +27,7 @@ type PartialConfig struct {
 	ContributionRegex           Option[ContributionRegex]
 	Detached                    Option[Detached]
 	DevRemote                   Option[gitdomain.Remote]
+	DisplayDialogs              Option[DisplayDialogs]
 	DisplayTypes                Option[DisplayTypes]
 	DryRun                      Option[DryRun]
 	FeatureRegex                Option[FeatureRegex]
@@ -51,7 +52,6 @@ type PartialConfig struct {
 	PerennialRegex              Option[PerennialRegex]
 	ProposalBreadcrumb          Option[ProposalBreadcrumb]
 	ProposalBreadcrumbDirection Option[ProposalBreadcrumbDirection]
-	ProposalBreadcrumbStyle     Option[ProposalBreadcrumbStyle]
 	PushBranches                Option[PushBranches]
 	PushHook                    Option[PushHook]
 	ShareNewBranches            Option[ShareNewBranches]
@@ -89,6 +89,7 @@ func (self PartialConfig) Merge(other PartialConfig) PartialConfig {
 		ContributionRegex:           other.ContributionRegex.Or(self.ContributionRegex),
 		Detached:                    other.Detached.Or(self.Detached),
 		DevRemote:                   other.DevRemote.Or(self.DevRemote),
+		DisplayDialogs:              other.DisplayDialogs.Or(self.DisplayDialogs),
 		DisplayTypes:                other.DisplayTypes.Or(self.DisplayTypes),
 		DryRun:                      other.DryRun.Or(self.DryRun),
 		FeatureRegex:                other.FeatureRegex.Or(self.FeatureRegex),
@@ -113,7 +114,6 @@ func (self PartialConfig) Merge(other PartialConfig) PartialConfig {
 		PerennialRegex:              other.PerennialRegex.Or(self.PerennialRegex),
 		ProposalBreadcrumb:          other.ProposalBreadcrumb.Or(self.ProposalBreadcrumb),
 		ProposalBreadcrumbDirection: other.ProposalBreadcrumbDirection.Or(self.ProposalBreadcrumbDirection),
-		ProposalBreadcrumbStyle:     other.ProposalBreadcrumbStyle.Or(self.ProposalBreadcrumbStyle),
 		PushBranches:                other.PushBranches.Or(self.PushBranches),
 		PushHook:                    other.PushHook.Or(self.PushHook),
 		ShareNewBranches:            other.ShareNewBranches.Or(self.ShareNewBranches),

@@ -379,7 +379,7 @@ func determinePrependData(args prependArgs, repo execute.OpenRepoResult) (prepen
 		if err != nil {
 			return emptyResult, configdomain.ProgramFlowExit, err
 		}
-		commitsToBeam, exit, err = dialog.CommitsToBeam(commitsInBranch, targetBranch, repo.Git, repo.Backend, inputs)
+		commitsToBeam, exit, err = dialog.CommitsToBeam(commitsInBranch, targetBranch, repo.Git, repo.Backend, inputs, validatedConfig.NormalConfig.DisplayDialogs)
 		if err != nil || exit {
 			return emptyResult, configdomain.ProgramFlowExit, err
 		}
@@ -523,7 +523,7 @@ func prependProgram(repo execute.OpenRepoResult, data prependData, finalMessages
 	updateBreadcrumb := data.config.NormalConfig.ProposalBreadcrumb.Enabled()
 	isOnline := data.config.NormalConfig.Offline.IsOnline()
 	if updateBreadcrumb && isOnline {
-		programs.AddSyncProposalsProgram(programs.AddSyncProposalsProgramArgs{
+		programs.UpdateBreadcrumbsProgram(programs.UpdateBreadcrumbsArgs{
 			Config:          data.config,
 			Program:         prog,
 			TouchedBranches: gitdomain.LocalBranchNames{data.initialBranch},

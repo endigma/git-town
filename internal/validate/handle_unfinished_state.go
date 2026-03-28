@@ -42,6 +42,7 @@ func HandleUnfinishedState(args UnfinishedStateArgs) (configdomain.ProgramFlow, 
 		unfinishedDetails.EndTime,
 		unfinishedDetails.CanSkip,
 		args.Inputs,
+		args.UnvalidatedConfig.NormalConfig.DisplayDialogs,
 	)
 	if err != nil {
 		return configdomain.ProgramFlowExit, err
@@ -161,14 +162,21 @@ func quickValidateConfig(args quickValidateConfigArgs) (config.ValidatedConfig, 
 		localBranches := branchesSnapshot.Branches.LocalBranches().NamesLocalBranches()
 		var exit dialogdomain.Exit
 		mainBranchResult, exit, err := dialog.MainBranch(dialog.MainBranchArgs{
+			DisplayDialogs: args.unvalidated.Value.NormalConfig.DisplayDialogs,
 			Inputs:         args.inputs,
 			Local:          args.unvalidated.Value.GitGlobal.MainBranch,
 			LocalBranches:  localBranches,
 			StandardBranch: args.git.StandardBranch(args.backend),
 			Unscoped:       args.unvalidated.Value.GitUnscoped.MainBranch,
 		})
-		if err != nil || exit {
+		if err != nil {
+			if cannotDisplayDialogs, ok := errors.AsType[*configdomain.CannotDisplayDialogsError](err); ok {
+				return config.EmptyValidatedConfig(), true, fmt.Errorf(messages.NoTTYMainBranchMissing, cannotDisplayDialogs) //lint:ignore ST1005 This error contains user-visible guidance, and therefore needs to end with a period.
+			}
 			return config.EmptyValidatedConfig(), exit, err
+		}
+		if exit {
+			return config.EmptyValidatedConfig(), exit, nil
 		}
 		mainBranch = mainBranchResult.ActualMainBranch
 		if err = args.unvalidated.Value.SetMainBranch(mainBranch, args.backend); err != nil {

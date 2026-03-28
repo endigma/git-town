@@ -712,6 +712,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{
 			Env:   env,
 			Input: Some(input.Content),
+			TTY:   true,
 		})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
@@ -719,7 +720,12 @@ func defineSteps(sc *godog.ScenarioContext) {
 
 	sc.Step(`^I ran "([^"]+)"$`, func(ctx context.Context, command string) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
-		runCommand(state, command, false)
+		runCommand(runCommandArgs{
+			captureState:  false,
+			command:       command,
+			scenarioState: state,
+			tty:           true,
+		})
 		if runResult, hasRunResult := state.runResult.Get(); hasRunResult {
 			if runResult.ExitCode != 0 {
 				fmt.Println("Output from failed command:")
@@ -732,7 +738,12 @@ func defineSteps(sc *godog.ScenarioContext) {
 
 	sc.Step(`^I ran "([^"]+)" and ignore the error$`, func(ctx context.Context, command string) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
-		runCommand(state, command, false)
+		runCommand(runCommandArgs{
+			captureState:  false,
+			command:       command,
+			scenarioState: state,
+			tty:           true,
+		})
 		if runResult, hasRunResult := state.runResult.Get(); hasRunResult {
 			if runResult.ExitCode == 0 {
 				return errors.New("this command should fail")
@@ -745,7 +756,12 @@ func defineSteps(sc *godog.ScenarioContext) {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		devRepo := state.fixture.DevRepo.GetOrPanic()
 		devRepo.CheckoutBranch(gitdomain.LocalBranchName(branch))
-		runCommand(state, command, false)
+		runCommand(runCommandArgs{
+			captureState:  false,
+			command:       command,
+			scenarioState: state,
+			tty:           true,
+		})
 		if runResult, hasRunResult := state.runResult.Get(); hasRunResult {
 			if runResult.ExitCode != 0 {
 				fmt.Println("Output from failed command:")
@@ -790,7 +806,12 @@ func defineSteps(sc *godog.ScenarioContext) {
 
 	sc.Step(`^I run "(.+)"$`, func(ctx context.Context, command string) {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
-		runCommand(state, command, true)
+		runCommand(runCommandArgs{
+			captureState:  true,
+			command:       command,
+			scenarioState: state,
+			tty:           true,
+		})
 	})
 
 	sc.Step(`^I run "([^"]*)" and close the editor$`, func(ctx context.Context, cmd string) {
@@ -799,7 +820,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		state.CaptureState()
 		updateInitialSHAs(state)
 		env := append(os.Environ(), "GIT_EDITOR=true")
-		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env})
+		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env, TTY: true})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
 	})
@@ -827,9 +848,20 @@ func defineSteps(sc *godog.ScenarioContext) {
 		}
 		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{
 			Env: env,
+			TTY: true,
 		})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
+	})
+
+	sc.Step(`^I run "([^"]+)" in a non-TTY shell$`, func(ctx context.Context, command string) {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		runCommand(runCommandArgs{
+			captureState:  true,
+			command:       command,
+			scenarioState: state,
+			tty:           false,
+		})
 	})
 
 	sc.Step(`^I run "([^"]+)" in the "([^"]+)" folder$`, func(ctx context.Context, cmd, folderName string) {
@@ -837,7 +869,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		devRepo := state.fixture.DevRepo.GetOrPanic()
 		state.CaptureState()
 		updateInitialSHAs(state)
-		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Dir: Some(folderName)})
+		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Dir: Some(folderName), TTY: true})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
 	})
@@ -876,7 +908,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		for a, answer := range helpers.TableToInputEnv(input) {
 			env = append(env, fmt.Sprintf("%s_%02d=%s", dialogcomponents.InputKey, a, answer))
 		}
-		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env})
+		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env, TTY: true})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
 	})
@@ -890,7 +922,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		for _, row := range envVars.Rows {
 			env = append(env, fmt.Sprintf("%s=%s", row.Cells[0].Value, row.Cells[1].Value))
 		}
-		runResult := devRepo.MustQueryStringCodeWith(command, &subshell.Options{Env: env})
+		runResult := devRepo.MustQueryStringCodeWith(command, &subshell.Options{Env: env, TTY: true})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
 	})
@@ -907,7 +939,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		for a, answer := range helpers.TableToInputEnv(input) {
 			env = append(env, fmt.Sprintf("%s_%02d=%s", dialogcomponents.InputKey, a, answer))
 		}
-		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env})
+		runResult := devRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env, TTY: true})
 		state.runResult = Some(runResult)
 		devRepo.Reload()
 	})
@@ -1209,7 +1241,7 @@ func defineSteps(sc *godog.ScenarioContext) {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		env := append(os.Environ(), "GIT_EDITOR=true")
 		coworkerRepo := state.fixture.CoworkerRepo.GetOrPanic()
-		runResult := coworkerRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env})
+		runResult := coworkerRepo.MustQueryStringCodeWith(cmd, &subshell.Options{Env: env, TTY: true})
 		state.runResult = Some(runResult)
 	})
 
@@ -1614,34 +1646,42 @@ func defineSteps(sc *godog.ScenarioContext) {
 	})
 }
 
-func runCommand(state *ScenarioState, command string, captureState bool) {
-	devRepo, hasDevRepo := state.fixture.DevRepo.Get()
-	if captureState && hasDevRepo {
-		state.CaptureState()
-		updateInitialSHAs(state)
+type runCommandArgs struct {
+	captureState  bool
+	command       string
+	scenarioState *ScenarioState
+	tty           bool
+}
+
+func runCommand(args runCommandArgs) {
+	devRepo, hasDevRepo := args.scenarioState.fixture.DevRepo.Get()
+	if args.captureState && hasDevRepo {
+		args.scenarioState.CaptureState()
+		updateInitialSHAs(args.scenarioState)
 	}
 	var runResult subshell.RunResult
 	env := os.Environ()
-	if browserVariable, hasBrowserOverride := state.browserVariable.Get(); hasBrowserOverride {
+	if browserVariable, hasBrowserOverride := args.scenarioState.browserVariable.Get(); hasBrowserOverride {
 		env = envvars.Replace(env, envconfig.Browser, browserVariable)
 	}
 	if hasDevRepo {
-		runResult = devRepo.MustQueryStringCodeWith(command, &subshell.Options{
+		runResult = devRepo.MustQueryStringCodeWith(args.command, &subshell.Options{
 			Env: env,
+			TTY: args.tty,
 		})
 		devRepo.Reload()
 	} else {
-		parts := asserts.NoError1(shellquote.Split(command))
-		cmd, args := parts[0], parts[1:]
-		subProcess := exec.CommandContext(context.Background(), cmd, args...) // #nosec
-		subProcess.Dir = state.fixture.Dir
+		parts := asserts.NoError1(shellquote.Split(args.command))
+		cmd, params := parts[0], parts[1:]
+		subProcess := exec.CommandContext(context.Background(), cmd, params...) // #nosec
+		subProcess.Dir = args.scenarioState.fixture.Dir
 		outputBytes, _ := subProcess.CombinedOutput()
 		runResult = subshell.RunResult{
 			Output:   string(outputBytes),
 			ExitCode: subProcess.ProcessState.ExitCode(),
 		}
 	}
-	state.runResult = Some(runResult)
+	args.scenarioState.runResult = Some(runResult)
 }
 
 func updateInitialSHAs(state *ScenarioState) {

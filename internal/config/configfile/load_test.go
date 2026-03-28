@@ -23,6 +23,8 @@ func TestConfigfile(t *testing.T) {
 		t.Run("complete content", func(t *testing.T) {
 			t.Parallel()
 			giveTOML := `
+#:schema https://raw.githubusercontent.com/git-town/git-town/refs/heads/main/docs/git-town.schema.json
+
 # See https://www.git-town.com/configuration-file for details
 
 [branches]
@@ -52,6 +54,7 @@ origin-hostname = "github.com"
 
 [propose]
 breadcrumb = "stacks"
+breadcrumb-direction = "up"
 
 [ship]
 delete-tracking-branch = false
@@ -74,52 +77,53 @@ upstream = true
 			must.NoError(t, err)
 			wantData := configfile.Data{
 				Branches: &configfile.Branches{
-					ContributionRegex: Ptr("^gittown-"),
+					ContributionRegex: new("^gittown-"),
 					DefaultType:       nil,
-					DisplayTypes:      Ptr("no main perennial"),
-					FeatureRegex:      Ptr("^kg-"),
-					Main:              Ptr("main"),
-					ObservedRegex:     Ptr(`^dependabot\/`),
-					Order:             Ptr("desc"),
-					PerennialRegex:    Ptr("release-.*"),
+					DisplayTypes:      new("no main perennial"),
+					FeatureRegex:      new("^kg-"),
+					Main:              new("main"),
+					ObservedRegex:     new(`^dependabot\/`),
+					Order:             new("desc"),
+					PerennialRegex:    new("release-.*"),
 					Perennials:        []string{"public", "staging"},
-					UnknownType:       Ptr("prototype"),
+					UnknownType:       new("prototype"),
 				},
 				Create: &configfile.Create{
-					BranchPrefix:     Ptr("feature-"),
-					NewBranchType:    Ptr("prototype"),
+					BranchPrefix:     new("feature-"),
+					NewBranchType:    new("prototype"),
 					PushNewBranches:  nil,
-					ShareNewBranches: Ptr("push"),
-					Stash:            Ptr(true),
+					ShareNewBranches: new("push"),
+					Stash:            new(true),
 				},
 				Hosting: &configfile.Hosting{
-					Browser:         Ptr("chrome"),
-					DevRemote:       Ptr("origin"),
-					ForgeType:       Ptr("github"),
-					GithubConnector: Ptr("gh"),
-					GitlabConnector: Ptr("glab"),
-					OriginHostname:  Ptr("github.com"),
+					Browser:         new("chrome"),
+					DevRemote:       new("origin"),
+					ForgeType:       new("github"),
+					GithubConnector: new("gh"),
+					GitlabConnector: new("glab"),
+					OriginHostname:  new("github.com"),
 					Platform:        nil,
 				},
 				Propose: &configfile.Propose{
-					Breadcrumb: Ptr("stacks"),
+					Breadcrumb:          new("stacks"),
+					BreadcrumbDirection: new("up"),
 				},
 				Ship: &configfile.Ship{
-					DeleteTrackingBranch: Ptr(false),
-					IgnoreUncommitted:    Ptr(true),
-					Strategy:             Ptr("api"),
+					DeleteTrackingBranch: new(false),
+					IgnoreUncommitted:    new(true),
+					Strategy:             new("api"),
 				},
 				Sync: &configfile.Sync{
-					AutoResolve:       Ptr(false),
+					AutoResolve:       new(false),
 					AutoSync:          nil,
-					Detached:          Ptr(true),
-					FeatureStrategy:   Ptr("merge"),
-					PerennialStrategy: Ptr("rebase"),
-					PrototypeStrategy: Ptr("compress"),
+					Detached:          new(true),
+					FeatureStrategy:   new("merge"),
+					PerennialStrategy: new("rebase"),
+					PrototypeStrategy: new("compress"),
 					PushBranches:      nil,
-					PushHook:          Ptr(true),
-					Tags:              Ptr(false),
-					Upstream:          Ptr(true),
+					PushHook:          new(true),
+					Tags:              new(false),
+					Upstream:          new(true),
 				},
 				SyncStrategy:             nil,
 				CreatePrototypeBranches:  nil,
@@ -152,41 +156,42 @@ upstream = true
 					BranchTypes: []configdomain.BranchType{configdomain.BranchTypeMainBranch, configdomain.BranchTypePerennialBranch},
 					Quantifier:  configdomain.QuantifierNo,
 				}),
-				DryRun:                   None[configdomain.DryRun](),
-				FeatureRegex:             asserts.NoError1(configdomain.ParseFeatureRegex("^kg-", "test")),
-				ForgeType:                asserts.NoError1(forgedomain.ParseForgeType("github", "test")),
-				ForgejoToken:             None[forgedomain.ForgejoToken](),
-				GithubConnectorType:      Some(forgedomain.GithubConnectorTypeGh),
-				GithubToken:              None[forgedomain.GithubToken](),
-				GitlabConnectorType:      Some(forgedomain.GitlabConnectorTypeGlab),
-				GitlabToken:              None[forgedomain.GitlabToken](),
-				GitUserEmail:             None[gitdomain.GitUserEmail](),
-				GitUserName:              None[gitdomain.GitUserName](),
-				GiteaToken:               None[forgedomain.GiteaToken](),
-				HostingOriginHostname:    configdomain.ParseHostingOriginHostname("github.com"),
-				IgnoreUncommitted:        Some(configdomain.IgnoreUncommitted(true)),
-				Lineage:                  configdomain.NewLineage(),
-				MainBranch:               Some(gitdomain.NewLocalBranchName("main")),
-				NewBranchType:            Some(configdomain.NewBranchType(configdomain.BranchTypePrototypeBranch)),
-				ObservedRegex:            asserts.NoError1(configdomain.ParseObservedRegex("^dependabot\\/", "test")),
-				Offline:                  None[configdomain.Offline](),
-				Order:                    Some(configdomain.OrderDesc),
-				PerennialBranches:        gitdomain.NewLocalBranchNames("public", "staging"),
-				PerennialRegex:           asserts.NoError1(configdomain.ParsePerennialRegex("release-.*", "test")),
-				ProposalBreadcrumb:       Some(configdomain.ProposalBreadcrumbStacks),
-				PushBranches:             None[configdomain.PushBranches](),
-				PushHook:                 Some(configdomain.PushHook(true)),
-				ShareNewBranches:         Some(configdomain.ShareNewBranchesPush),
-				ShipDeleteTrackingBranch: Some(configdomain.ShipDeleteTrackingBranch(false)),
-				ShipStrategy:             Some(configdomain.ShipStrategyAPI),
-				Stash:                    Some(configdomain.Stash(true)),
-				SyncFeatureStrategy:      Some(configdomain.SyncFeatureStrategyMerge),
-				SyncPerennialStrategy:    Some(configdomain.SyncPerennialStrategyRebase),
-				SyncPrototypeStrategy:    Some(configdomain.SyncPrototypeStrategyCompress),
-				SyncTags:                 Some(configdomain.SyncTags(false)),
-				SyncUpstream:             Some(configdomain.SyncUpstream(true)),
-				UnknownBranchType:        Some(configdomain.UnknownBranchType(configdomain.BranchTypePrototypeBranch)),
-				Verbose:                  None[configdomain.Verbose](),
+				DryRun:                      None[configdomain.DryRun](),
+				FeatureRegex:                asserts.NoError1(configdomain.ParseFeatureRegex("^kg-", "test")),
+				ForgeType:                   asserts.NoError1(forgedomain.ParseForgeType("github", "test")),
+				ForgejoToken:                None[forgedomain.ForgejoToken](),
+				GithubConnectorType:         Some(forgedomain.GithubConnectorTypeGh),
+				GithubToken:                 None[forgedomain.GithubToken](),
+				GitlabConnectorType:         Some(forgedomain.GitlabConnectorTypeGlab),
+				GitlabToken:                 None[forgedomain.GitlabToken](),
+				GitUserEmail:                None[gitdomain.GitUserEmail](),
+				GitUserName:                 None[gitdomain.GitUserName](),
+				GiteaToken:                  None[forgedomain.GiteaToken](),
+				HostingOriginHostname:       configdomain.ParseHostingOriginHostname("github.com"),
+				IgnoreUncommitted:           Some(configdomain.IgnoreUncommitted(true)),
+				Lineage:                     configdomain.NewLineage(),
+				MainBranch:                  Some(gitdomain.NewLocalBranchName("main")),
+				NewBranchType:               Some(configdomain.NewBranchType(configdomain.BranchTypePrototypeBranch)),
+				ObservedRegex:               asserts.NoError1(configdomain.ParseObservedRegex("^dependabot\\/", "test")),
+				Offline:                     None[configdomain.Offline](),
+				Order:                       Some(configdomain.OrderDesc),
+				PerennialBranches:           gitdomain.NewLocalBranchNames("public", "staging"),
+				PerennialRegex:              asserts.NoError1(configdomain.ParsePerennialRegex("release-.*", "test")),
+				ProposalBreadcrumb:          Some(configdomain.ProposalBreadcrumbStacks),
+				ProposalBreadcrumbDirection: Some(configdomain.ProposalBreadcrumbDirectionUp),
+				PushBranches:                None[configdomain.PushBranches](),
+				PushHook:                    Some(configdomain.PushHook(true)),
+				ShareNewBranches:            Some(configdomain.ShareNewBranchesPush),
+				ShipDeleteTrackingBranch:    Some(configdomain.ShipDeleteTrackingBranch(false)),
+				ShipStrategy:                Some(configdomain.ShipStrategyAPI),
+				Stash:                       Some(configdomain.Stash(true)),
+				SyncFeatureStrategy:         Some(configdomain.SyncFeatureStrategyMerge),
+				SyncPerennialStrategy:       Some(configdomain.SyncPerennialStrategyRebase),
+				SyncPrototypeStrategy:       Some(configdomain.SyncPrototypeStrategyCompress),
+				SyncTags:                    Some(configdomain.SyncTags(false)),
+				SyncUpstream:                Some(configdomain.SyncUpstream(true)),
+				UnknownBranchType:           Some(configdomain.UnknownBranchType(configdomain.BranchTypePrototypeBranch)),
+				Verbose:                     None[configdomain.Verbose](),
 			}
 			pretty.Ldiff(t, haveConfig, wantConfig)
 			must.Eq(t, wantConfig, haveConfig)
@@ -206,7 +211,7 @@ main = "main"
 			must.NoError(t, err)
 			want := configfile.Data{
 				Branches: &configfile.Branches{
-					Main:           Ptr("main"),
+					Main:           new("main"),
 					Perennials:     nil,
 					PerennialRegex: nil,
 				},
@@ -229,7 +234,7 @@ branches.main = "main"
 			must.NoError(t, err)
 			want := configfile.Data{
 				Branches: &configfile.Branches{
-					Main: Ptr("main"),
+					Main: new("main"),
 				},
 			}
 			must.Eq(t, want, *have)
@@ -283,24 +288,24 @@ prototype-branches = "compress"
 			must.NoError(t, err)
 			wantData := configfile.Data{
 				Branches: &configfile.Branches{
-					DefaultType: Ptr("contribution"),
-					Main:        Ptr("main"),
+					DefaultType: new("contribution"),
+					Main:        new("main"),
 				},
 				Create: &configfile.Create{
-					PushNewBranches: Ptr(true),
+					PushNewBranches: new(true),
 				},
 				SyncStrategy: &configfile.SyncStrategy{
-					FeatureBranches:   Ptr("merge"),
-					PerennialBranches: Ptr("rebase"),
-					PrototypeBranches: Ptr("compress"),
+					FeatureBranches:   new("merge"),
+					PerennialBranches: new("rebase"),
+					PrototypeBranches: new("compress"),
 				},
-				CreatePrototypeBranches:  Ptr(true),
-				PushHook:                 Ptr(true),
-				PushNewBranches:          Ptr(true),
-				ShipDeleteTrackingBranch: Ptr(false),
-				ShipStrategy:             Ptr("api"),
-				SyncTags:                 Ptr(false),
-				SyncUpstream:             Ptr(true),
+				CreatePrototypeBranches:  new(true),
+				PushHook:                 new(true),
+				PushNewBranches:          new(true),
+				ShipDeleteTrackingBranch: new(false),
+				ShipStrategy:             new("api"),
+				SyncTags:                 new(false),
+				SyncUpstream:             new(true),
 			}
 			must.Eq(t, wantData, *haveData)
 

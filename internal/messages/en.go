@@ -214,6 +214,9 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 
 	NewBranchType = "New branch type:"
 
+	NoTTYMainBranchMissing   = "no main branch configured and %s.\n\nTo configure, run \"git config git-town.main-branch <branch>\".\nTo set up interactively, run \"git town init\" in a shell with TTY.\n"
+	NoTTYParentBranchMissing = "cannot determine parent branch for %[1]q: %[2]w\n\nTo configure, run:\ngit checkout %[1]s && git-town set-parent <parent-branch>"
+
 	ObserveBranchIsLocal        = "branch %s is local only - branches you want to observe must have a remote branch because they are per definition other people's branches"
 	ObservedBranchCannotPark    = "cannot park observed branches"
 	ObservedBranchCannotPropose = "cannot propose observed branches"
@@ -250,9 +253,9 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	PreviousCommandProblem                  = "The last Git Town command (%s) hit a problem %v ago.\n"
 	ProposalBodyUpdateProblem               = "cannot update proposal body: %v"
 	ProposalBreadcrumb                      = "Proposals display breadcrumb: %s\n"
+	ProposalBreadcrumbDirection             = "Proposals breadcrumb direction: %s\n"
 	ProposalBreadcrumbDirectionInvalid      = "invalid value for proposal-breadcrumb-direction in %s: %q, expected \"down\" or \"up\""
 	ProposalBreadcrumbInvalid               = "invalid value for proposal breadcrumb in %s: %q. Valid values are: none, stacks, branches"
-	ProposalBreadcrumbStyleInvalid          = "invalid value for proposal-breadcrumb-style in %s: %q, expected \"tree\" or \"auto\""
 	ProposalFindProblem                     = "cannot find proposal: %s"
 	ProposalLineageUnsupportedForBranchType = "Proposal stack lineage unsupported for branch type %s"
 	ProposalMultipleFromFound               = "found %d proposals for branch %s"

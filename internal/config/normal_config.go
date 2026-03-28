@@ -40,6 +40,7 @@ type NormalConfig struct {
 	ContributionRegex           Option[configdomain.ContributionRegex]
 	Detached                    configdomain.Detached
 	DevRemote                   gitdomain.Remote
+	DisplayDialogs              configdomain.DisplayDialogs
 	DisplayTypes                configdomain.DisplayTypes
 	DryRun                      configdomain.DryRun // whether to only print the Git commands but not execute them
 	FeatureRegex                Option[configdomain.FeatureRegex]
@@ -63,7 +64,6 @@ type NormalConfig struct {
 	PerennialRegex              Option[configdomain.PerennialRegex]
 	ProposalBreadcrumb          configdomain.ProposalBreadcrumb
 	ProposalBreadcrumbDirection configdomain.ProposalBreadcrumbDirection
-	ProposalBreadcrumbStyle     configdomain.ProposalBreadcrumbStyle
 	PushBranches                configdomain.PushBranches
 	PushHook                    configdomain.PushHook
 	ShareNewBranches            configdomain.ShareNewBranches
@@ -111,6 +111,7 @@ func (self *NormalConfig) OverwriteWith(other configdomain.PartialConfig) Normal
 		ContributionRegex:           other.ContributionRegex.Or(self.ContributionRegex),
 		Detached:                    other.Detached.GetOr(self.Detached),
 		DevRemote:                   other.DevRemote.GetOr(self.DevRemote),
+		DisplayDialogs:              other.DisplayDialogs.GetOr(self.DisplayDialogs),
 		DisplayTypes:                other.DisplayTypes.GetOr(self.DisplayTypes),
 		DryRun:                      other.DryRun.GetOr(self.DryRun),
 		FeatureRegex:                other.FeatureRegex.Or(self.FeatureRegex),
@@ -134,7 +135,6 @@ func (self *NormalConfig) OverwriteWith(other configdomain.PartialConfig) Normal
 		PerennialRegex:              other.PerennialRegex.Or(self.PerennialRegex),
 		ProposalBreadcrumb:          other.ProposalBreadcrumb.GetOr(self.ProposalBreadcrumb),
 		ProposalBreadcrumbDirection: other.ProposalBreadcrumbDirection.GetOr(self.ProposalBreadcrumbDirection),
-		ProposalBreadcrumbStyle:     other.ProposalBreadcrumbStyle.GetOr(self.ProposalBreadcrumbStyle),
 		PushBranches:                other.PushBranches.GetOr(self.PushBranches),
 		PushHook:                    other.PushHook.GetOr(self.PushHook),
 		ShareNewBranches:            other.ShareNewBranches.GetOr(self.ShareNewBranches),
@@ -265,6 +265,7 @@ func DefaultNormalConfig() NormalConfig {
 		ContributionRegex:    None[configdomain.ContributionRegex](),
 		Detached:             false,
 		DevRemote:            gitdomain.RemoteOrigin,
+		DisplayDialogs:       configdomain.ShowDisplayDialogs,
 		DisplayTypes: configdomain.DisplayTypes{
 			Quantifier:  configdomain.QuantifierNo,
 			BranchTypes: []configdomain.BranchType{configdomain.BranchTypeFeatureBranch, configdomain.BranchTypeMainBranch},
@@ -291,7 +292,6 @@ func DefaultNormalConfig() NormalConfig {
 		PerennialRegex:              None[configdomain.PerennialRegex](),
 		ProposalBreadcrumb:          configdomain.ProposalBreadcrumbNone,
 		ProposalBreadcrumbDirection: configdomain.ProposalBreadcrumbDirectionDown,
-		ProposalBreadcrumbStyle:     configdomain.ProposalBreadcrumbStyleTree,
 		PushBranches:                true,
 		PushHook:                    true,
 		ShareNewBranches:            configdomain.ShareNewBranchesNone,
@@ -311,10 +311,6 @@ func DefaultNormalConfig() NormalConfig {
 func NewNormalConfigFromPartial(partial configdomain.PartialConfig, defaults NormalConfig) NormalConfig {
 	syncFeatureStrategy := partial.SyncFeatureStrategy.GetOr(defaults.SyncFeatureStrategy)
 	proposalBreadcrumbDirection := partial.ProposalBreadcrumbDirection.GetOr(defaults.ProposalBreadcrumbDirection)
-	proposalBreadcrumbStyle := partial.ProposalBreadcrumbStyle.GetOr(defaults.ProposalBreadcrumbStyle)
-	if proposalBreadcrumbDirection == configdomain.ProposalBreadcrumbDirectionUp {
-		proposalBreadcrumbStyle = configdomain.ProposalBreadcrumbStyleAuto
-	}
 	return NormalConfig{
 		Aliases:                     partial.Aliases,
 		AutoResolve:                 partial.AutoResolve.GetOr(defaults.AutoResolve),
@@ -327,6 +323,7 @@ func NewNormalConfigFromPartial(partial configdomain.PartialConfig, defaults Nor
 		ContributionRegex:           partial.ContributionRegex,
 		Detached:                    partial.Detached.GetOr(defaults.Detached),
 		DevRemote:                   partial.DevRemote.GetOr(defaults.DevRemote),
+		DisplayDialogs:              partial.DisplayDialogs.GetOr(defaults.DisplayDialogs),
 		DisplayTypes:                partial.DisplayTypes.GetOr(defaults.DisplayTypes),
 		DryRun:                      partial.DryRun.GetOr(defaults.DryRun),
 		FeatureRegex:                partial.FeatureRegex,
@@ -350,7 +347,6 @@ func NewNormalConfigFromPartial(partial configdomain.PartialConfig, defaults Nor
 		PerennialRegex:              partial.PerennialRegex,
 		ProposalBreadcrumb:          partial.ProposalBreadcrumb.GetOr(defaults.ProposalBreadcrumb),
 		ProposalBreadcrumbDirection: proposalBreadcrumbDirection,
-		ProposalBreadcrumbStyle:     proposalBreadcrumbStyle,
 		PushBranches:                partial.PushBranches.GetOr(defaults.PushBranches),
 		PushHook:                    partial.PushHook.GetOr(defaults.PushHook),
 		ShareNewBranches:            partial.ShareNewBranches.GetOr(defaults.ShareNewBranches),

@@ -163,6 +163,7 @@ Start:
 				CurrentBranch:      None[gitdomain.LocalBranchName](),
 				Cursor:             entriesLocal.IndexOf(data.defaultChoice),
 				DisplayBranchTypes: data.config.NormalConfig.DisplayTypes,
+				DisplayDialogs:     data.config.NormalConfig.DisplayDialogs,
 				EntryData: dialog.EntryData{
 					EntriesAll:      entriesAll,
 					EntriesLocal:    entriesLocal,
@@ -480,7 +481,7 @@ func setParentProgram(newParentOpt Option[gitdomain.LocalBranchName], data setPa
 		if hasNewParent {
 			parents = append(parents, newParent)
 		}
-		programs.AddSyncProposalsProgram(programs.AddSyncProposalsProgramArgs{
+		programs.UpdateBreadcrumbsProgram(programs.UpdateBreadcrumbsArgs{
 			Config:          data.config,
 			Program:         NewMutable(&prog),
 			TouchedBranches: parents,
