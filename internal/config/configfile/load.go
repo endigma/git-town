@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/BurntSushi/toml"
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
@@ -50,7 +51,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		autoResolve                 Option[configdomain.AutoResolve]
 		autoSync                    Option[configdomain.AutoSync]
 		branchPrefix                Option[configdomain.BranchPrefix]
-		browser                     Option[configdomain.Browser]
+		browser                     Option[browserdomain.Browser]
 		contributionRegex           Option[configdomain.ContributionRegex]
 		detached                    Option[configdomain.Detached]
 		devRemote                   Option[gitdomain.Remote]
@@ -69,6 +70,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		perennialRegex              Option[configdomain.PerennialRegex]
 		proposalBreadcrumb          Option[configdomain.ProposalBreadcrumb]
 		proposalBreadcrumbDirection Option[configdomain.ProposalBreadcrumbDirection]
+		proposeHeadless             Option[forgedomain.ProposeHeadless]
 		pushBranches                Option[configdomain.PushBranches]
 		pushHook                    Option[configdomain.PushHook]
 		shareNewBranches            Option[configdomain.ShareNewBranches]
@@ -183,7 +185,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 	}
 	if data.Hosting != nil {
 		if data.Hosting.Browser != nil {
-			browser, err = configdomain.ParseBrowser(*data.Hosting.Browser, messages.ConfigFile)
+			browser, err = browserdomain.ParseBrowser(*data.Hosting.Browser, messages.ConfigFile)
 			ec.Check(err)
 		}
 		if data.Hosting.Platform != nil {
@@ -222,6 +224,9 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		if data.Propose.BreadcrumbDirection != nil {
 			proposalBreadcrumbDirection, err = configdomain.ParseProposalBreadcrumbDirection(*data.Propose.BreadcrumbDirection, messages.ConfigFile)
 			ec.Check(err)
+		}
+		if data.Propose.Headless != nil {
+			proposeHeadless = Some(forgedomain.ProposeHeadless(*data.Propose.Headless))
 		}
 	}
 	if data.Ship != nil {
@@ -321,6 +326,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		PerennialRegex:              perennialRegex,
 		ProposalBreadcrumb:          proposalBreadcrumb,
 		ProposalBreadcrumbDirection: proposalBreadcrumbDirection,
+		ProposeHeadless:             proposeHeadless,
 		PushBranches:                pushBranches,
 		PushHook:                    pushHook,
 		ShareNewBranches:            shareNewBranches,

@@ -1,6 +1,7 @@
 package cliconfig
 
 import (
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
@@ -15,6 +16,7 @@ type NewArgs struct {
 	DryRun            Option[configdomain.DryRun]
 	IgnoreUncommitted Option[configdomain.IgnoreUncommitted]
 	Order             Option[configdomain.Order]
+	ProposeHeadless   Option[forgedomain.ProposeHeadless]
 	PushBranches      Option[configdomain.PushBranches]
 	Stash             Option[configdomain.Stash]
 	Verbose           Option[configdomain.Verbose]
@@ -29,7 +31,7 @@ func New(args NewArgs) configdomain.PartialConfig {
 		BitbucketUsername:           None[forgedomain.BitbucketUsername](),
 		BranchPrefix:                None[configdomain.BranchPrefix](),
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
-		Browser:                     None[configdomain.Browser](),
+		Browser:                     None[browserdomain.Browser](),
 		ForgejoToken:                None[forgedomain.ForgejoToken](),
 		ContributionRegex:           None[configdomain.ContributionRegex](),
 		Detached:                    args.Detached,
@@ -57,6 +59,7 @@ func New(args NewArgs) configdomain.PartialConfig {
 		PerennialRegex:              None[configdomain.PerennialRegex](),
 		ProposalBreadcrumb:          None[configdomain.ProposalBreadcrumb](),
 		ProposalBreadcrumbDirection: None[configdomain.ProposalBreadcrumbDirection](),
+		ProposeHeadless:             args.ProposeHeadless,
 		PushHook:                    None[configdomain.PushHook](),
 		ShareNewBranches:            None[configdomain.ShareNewBranches](),
 		ShipDeleteTrackingBranch:    None[configdomain.ShipDeleteTrackingBranch](),

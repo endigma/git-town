@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/config/configfile"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
@@ -55,6 +56,7 @@ origin-hostname = "github.com"
 [propose]
 breadcrumb = "stacks"
 breadcrumb-direction = "up"
+headless = true
 
 [ship]
 delete-tracking-branch = false
@@ -107,6 +109,7 @@ upstream = true
 				Propose: &configfile.Propose{
 					Breadcrumb:          new("stacks"),
 					BreadcrumbDirection: new("up"),
+					Headless:            new(true),
 				},
 				Ship: &configfile.Ship{
 					DeleteTrackingBranch: new(false),
@@ -148,7 +151,7 @@ upstream = true
 				BitbucketUsername:    None[forgedomain.BitbucketUsername](),
 				BranchPrefix:         Some(configdomain.BranchPrefix("feature-")),
 				BranchTypeOverrides:  configdomain.BranchTypeOverrides{},
-				Browser:              Some(configdomain.Browser("chrome")),
+				Browser:              Some(browserdomain.Browser("chrome")),
 				ContributionRegex:    asserts.NoError1(configdomain.ParseContributionRegex("^gittown-", "test")),
 				Detached:             Some(configdomain.Detached(true)),
 				DevRemote:            Some(gitdomain.Remote("origin")),
@@ -179,6 +182,7 @@ upstream = true
 				PerennialRegex:              asserts.NoError1(configdomain.ParsePerennialRegex("release-.*", "test")),
 				ProposalBreadcrumb:          Some(configdomain.ProposalBreadcrumbStacks),
 				ProposalBreadcrumbDirection: Some(configdomain.ProposalBreadcrumbDirectionUp),
+				ProposeHeadless:             Some(forgedomain.ProposeHeadless(true)),
 				PushBranches:                None[configdomain.PushBranches](),
 				PushHook:                    Some(configdomain.PushHook(true)),
 				ShareNewBranches:            Some(configdomain.ShareNewBranchesPush),
