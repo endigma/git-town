@@ -4,6 +4,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/config/configfile"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
@@ -52,7 +53,7 @@ func TestSave(t *testing.T) {
 			have := configfile.RenderTOML(configdomain.PartialConfig{
 				AutoResolve:       Some(configdomain.AutoResolve(false)),
 				BranchPrefix:      Some(configdomain.BranchPrefix("feature-")),
-				Browser:           Some(configdomain.Browser("chrome")),
+				Browser:           Some(browserdomain.Browser("chrome")),
 				ContributionRegex: contributionRegex,
 				Detached:          Some(configdomain.Detached(true)),
 				DevRemote:         Some(gitdomain.RemoteOrigin),
@@ -64,6 +65,7 @@ func TestSave(t *testing.T) {
 				ForgeType:                   asserts.NoError1(forgedomain.ParseForgeType("github", "test")),
 				GithubConnectorType:         Some(forgedomain.GithubConnectorTypeGh),
 				GitlabConnectorType:         Some(forgedomain.GitlabConnectorTypeGlab),
+				Headless:                    Some(configdomain.Headless(true)),
 				HostingOriginHostname:       configdomain.ParseHostingOriginHostname("forge"),
 				IgnoreUncommitted:           Some(configdomain.IgnoreUncommitted(true)),
 				MainBranch:                  Some(gitdomain.NewLocalBranchName("main")),
@@ -120,6 +122,7 @@ origin-hostname = "forge"
 [propose]
 breadcrumb = "branches"
 breadcrumb-direction = "up"
+headless = true
 
 [ship]
 delete-tracking-branch = true

@@ -3,6 +3,7 @@ package cmd
 import (
 	"os"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/cli/dialog/dialogcomponents"
 	"github.com/git-town/git-town/v22/internal/cli/flags"
 	"github.com/git-town/git-town/v22/internal/cmd/cmdhelpers"
@@ -42,9 +43,11 @@ func initCommand() *cobra.Command {
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
 				AutoSync:          None[configdomain.AutoSync](),
+				Browser:           None[browserdomain.Browser](),
 				Detached:          None[configdomain.Detached](),
 				DisplayTypes:      None[configdomain.DisplayTypes](),
 				DryRun:            None[configdomain.DryRun](),
+				Headless:          None[configdomain.Headless](),
 				IgnoreUncommitted: None[configdomain.IgnoreUncommitted](),
 				Order:             None[configdomain.Order](),
 				PushBranches:      None[configdomain.PushBranches](),
@@ -65,7 +68,7 @@ func executeConfigSetup(cliConfig configdomain.PartialConfig) error {
 		return err
 	}
 	defaultConfig := config.DefaultNormalConfig()
-	displayDialogs := envConfig.DisplayDialogs.GetOr(systemConfig.DisplayDialogs.GetOr(defaultConfig.DisplayDialogs))
+	interactive := envConfig.Interactive.GetOr(systemConfig.Interactive.GetOr(defaultConfig.Interactive))
 Start:
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        cliConfig,
@@ -89,7 +92,7 @@ Start:
 	case configdomain.ProgramFlowRestart:
 		goto Start
 	}
-	data.Config.NormalConfig.DisplayDialogs = displayDialogs
+	data.Config.NormalConfig.Interactive = interactive
 	userInput, exit, enterAll, err := setup.Enter(data, repo.ConfigDir)
 	if err != nil || exit {
 		return err

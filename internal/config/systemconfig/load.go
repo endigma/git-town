@@ -1,6 +1,7 @@
 package systemconfig
 
 import (
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
@@ -9,7 +10,7 @@ import (
 
 func Load() configdomain.PartialConfig {
 	hasTTY := DetermineTTY()
-	displayDialogs := configdomain.NewDisplayDialogsFromTTY(hasTTY)
+	interactive := configdomain.NewInteractiveFromTTY(hasTTY)
 	return configdomain.PartialConfig{
 		Aliases:                     configdomain.Aliases{},
 		AutoResolve:                 None[configdomain.AutoResolve](),
@@ -18,11 +19,11 @@ func Load() configdomain.PartialConfig {
 		BitbucketUsername:           None[forgedomain.BitbucketUsername](),
 		BranchPrefix:                None[configdomain.BranchPrefix](),
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
-		Browser:                     None[configdomain.Browser](),
+		Browser:                     None[browserdomain.Browser](),
 		ContributionRegex:           None[configdomain.ContributionRegex](),
 		Detached:                    None[configdomain.Detached](),
 		DevRemote:                   None[gitdomain.Remote](),
-		DisplayDialogs:              displayDialogs,
+		Interactive:                 interactive,
 		DisplayTypes:                None[configdomain.DisplayTypes](),
 		DryRun:                      None[configdomain.DryRun](),
 		FeatureRegex:                None[configdomain.FeatureRegex](),
@@ -47,6 +48,7 @@ func Load() configdomain.PartialConfig {
 		PerennialRegex:              None[configdomain.PerennialRegex](),
 		ProposalBreadcrumb:          None[configdomain.ProposalBreadcrumb](),
 		ProposalBreadcrumbDirection: None[configdomain.ProposalBreadcrumbDirection](),
+		Headless:                    None[configdomain.Headless](),
 		PushBranches:                None[configdomain.PushBranches](),
 		PushHook:                    None[configdomain.PushHook](),
 		ShareNewBranches:            None[configdomain.ShareNewBranches](),

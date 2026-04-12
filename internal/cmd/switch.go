@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"regexp"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/cli/dialog"
 	"github.com/git-town/git-town/v22/internal/cli/dialog/dialogcomponents"
 	"github.com/git-town/git-town/v22/internal/cli/flags"
@@ -47,15 +48,17 @@ func switchCmd() *cobra.Command {
 			order, errOrder := readOrderFlag(cmd)
 			stash, errStash := readStashFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errBranchTypes, errAllBranches, errDisplayTypes, errMerge, errOrder, errStash, errVerbose); err != nil {
+			if err := cmp.Or(errAllBranches, errBranchTypes, errDisplayTypes, errMerge, errOrder, errStash, errVerbose); err != nil {
 				return err
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
 				AutoSync:          None[configdomain.AutoSync](),
+				Browser:           None[browserdomain.Browser](),
 				Detached:          Some(configdomain.Detached(true)),
 				DisplayTypes:      displayTypes,
 				DryRun:            None[configdomain.DryRun](),
+				Headless:          None[configdomain.Headless](),
 				IgnoreUncommitted: None[configdomain.IgnoreUncommitted](),
 				Order:             order,
 				PushBranches:      None[configdomain.PushBranches](),
@@ -141,7 +144,6 @@ Start:
 		CurrentBranch:      Some(data.initialBranch),
 		Cursor:             cursor,
 		DisplayBranchTypes: repo.UnvalidatedConfig.NormalConfig.DisplayTypes,
-		DisplayDialogs:     repo.UnvalidatedConfig.NormalConfig.DisplayDialogs,
 		EntryData: dialog.EntryData{
 			EntriesAll:      entriesAll,
 			EntriesLocal:    entriesLocal,
@@ -149,6 +151,7 @@ Start:
 		},
 		InputName:          "switch-branch",
 		Inputs:             data.inputs,
+		Interactive:        repo.UnvalidatedConfig.NormalConfig.Interactive,
 		Title:              None[string](),
 		UncommittedChanges: data.uncommittedChanges,
 	})

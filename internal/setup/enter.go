@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/cli/dialog"
 	"github.com/git-town/git-town/v22/internal/cli/dialog/dialogcomponents"
 	"github.com/git-town/git-town/v22/internal/cli/dialog/dialogdomain"
@@ -22,11 +23,11 @@ import (
 
 func Enter(data Data, configDir configdomain.RepoConfigDir) (UserInput, dialogdomain.Exit, bool, error) {
 	var emptyResult UserInput
-	exit, err := dialog.Welcome(data.Inputs, data.Config.NormalConfig.DisplayDialogs)
+	exit, err := dialog.Welcome(data.Inputs, data.Config.NormalConfig.Interactive)
 	if err != nil || exit {
 		return emptyResult, exit, false, err
 	}
-	aliases, exit, err := dialog.Aliases(configdomain.AllAliasableCommands(), data.Config.NormalConfig.Aliases, data.Config.NormalConfig.DisplayDialogs, data.Inputs)
+	aliases, exit, err := dialog.Aliases(configdomain.AllAliasableCommands(), data.Config.NormalConfig.Aliases, data.Config.NormalConfig.Interactive, data.Inputs)
 	if err != nil || exit {
 		return emptyResult, exit, false, err
 	}
@@ -122,7 +123,6 @@ EnterForgeData:
 		bitbucketUsername:    bitbucketUsername.Or(data.Config.GitGlobal.BitbucketUsername),
 		configDir:            configDir,
 		devURL:               devURL,
-		displayDialogs:       data.Config.NormalConfig.DisplayDialogs,
 		forgeTypeOpt:         actualForgeType,
 		forgejoToken:         forgejoToken.Or(data.Config.GitGlobal.ForgejoToken),
 		giteaToken:           giteaToken.Or(data.Config.GitGlobal.GiteaToken),
@@ -130,7 +130,9 @@ EnterForgeData:
 		githubToken:          githubToken.Or(data.Config.GitGlobal.GithubToken),
 		gitlabConnectorType:  gitlabConnectorTypeOpt.Or(data.Config.GitGlobal.GitlabConnectorType),
 		gitlabToken:          gitlabToken.Or(data.Config.GitGlobal.GitlabToken),
+		headless:             data.Config.NormalConfig.Headless,
 		inputs:               data.Inputs,
+		interactive:          data.Config.NormalConfig.Interactive,
 		remoteURL:            data.Config.NormalConfig.RemoteURL(data.Backend, devRemote.GetOr(config.DefaultNormalConfig().DevRemote)),
 	})
 	if err != nil || exit {
@@ -154,7 +156,7 @@ EnterForgeData:
 	if err != nil || exit {
 		return emptyResult, exit, false, err
 	}
-	enterAll, exit, err := dialog.EnterAll(data.Inputs, data.Config.NormalConfig.DisplayDialogs)
+	enterAll, exit, err := dialog.EnterAll(data.Inputs, data.Config.NormalConfig.Interactive)
 	if err != nil || exit {
 		return emptyResult, exit, enterAll, err
 	}
@@ -280,7 +282,7 @@ EnterForgeData:
 			return emptyResult, exit, false, err
 		}
 	}
-	configStorage, exit, err := dialog.ConfigStorage(data.Inputs, data.Config.NormalConfig.DisplayDialogs)
+	configStorage, exit, err := dialog.ConfigStorage(data.Inputs, data.Config.NormalConfig.Interactive)
 	if err != nil || exit {
 		return emptyResult, exit, false, err
 	}
@@ -292,12 +294,11 @@ EnterForgeData:
 		BitbucketUsername:           bitbucketUsername,
 		BranchPrefix:                branchPrefix,
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{}, // the setup assistant doesn't ask for this
-		Browser:                     None[configdomain.Browser](),
+		Browser:                     None[browserdomain.Browser](),
 		ForgejoToken:                forgejoToken,
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,
 		DevRemote:                   devRemote,
-		DisplayDialogs:              None[configdomain.DisplayDialogs](),
 		DisplayTypes:                None[configdomain.DisplayTypes](),
 		DryRun:                      None[configdomain.DryRun](), // the setup assistant doesn't ask for this
 		FeatureRegex:                featureRegex,
@@ -311,6 +312,7 @@ EnterForgeData:
 		GiteaToken:                  giteaToken,
 		HostingOriginHostname:       hostingOriginHostName,
 		IgnoreUncommitted:           ignoreUncommitted,
+		Interactive:                 None[configdomain.Interactive](),
 		Lineage:                     configdomain.NewLineage(), // the setup assistant doesn't ask for this
 		MainBranch:                  mainBranchResult.UserChoice,
 		NewBranchType:               newBranchType,
@@ -321,6 +323,7 @@ EnterForgeData:
 		PerennialRegex:              perennialRegex,
 		ProposalBreadcrumb:          proposalBreadcrumb,
 		ProposalBreadcrumbDirection: proposalBreadcrumbDirection,
+		Headless:                    None[configdomain.Headless](), // the setup assistant doesn't ask for this
 		PushBranches:                pushBranches,
 		PushHook:                    pushHook,
 		ShareNewBranches:            shareNewBranches,
@@ -375,10 +378,10 @@ func enterAutoSync(data Data) (Option[configdomain.AutoSync], dialogdomain.Exit,
 		return None[configdomain.AutoSync](), false, nil
 	}
 	return dialog.AutoSync(dialog.Args[configdomain.AutoSync]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.AutoSync,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.AutoSync,
+		Global:      data.Config.GitGlobal.AutoSync,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.AutoSync,
 	})
 }
 
@@ -387,10 +390,10 @@ func enterBitbucketAppPassword(data Data) (Option[forgedomain.BitbucketAppPasswo
 		return None[forgedomain.BitbucketAppPassword](), false, nil
 	}
 	return dialog.BitbucketAppPassword(dialog.Args[forgedomain.BitbucketAppPassword]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitLocal.BitbucketAppPassword,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.BitbucketAppPassword,
+		Global:      data.Config.GitLocal.BitbucketAppPassword,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.BitbucketAppPassword,
 	})
 }
 
@@ -399,10 +402,10 @@ func enterBitbucketUserName(data Data) (Option[forgedomain.BitbucketUsername], d
 		return None[forgedomain.BitbucketUsername](), false, nil
 	}
 	return dialog.BitbucketUsername(dialog.Args[forgedomain.BitbucketUsername]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitLocal.BitbucketUsername,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.BitbucketUsername,
+		Global:      data.Config.GitLocal.BitbucketUsername,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.BitbucketUsername,
 	})
 }
 
@@ -411,10 +414,10 @@ func enterBranchPrefix(data Data) (Option[configdomain.BranchPrefix], dialogdoma
 		return None[configdomain.BranchPrefix](), false, nil
 	}
 	return dialog.BranchPrefix(dialog.Args[configdomain.BranchPrefix]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.BranchPrefix,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.BranchPrefix,
+		Global:      data.Config.GitGlobal.BranchPrefix,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.BranchPrefix,
 	})
 }
 
@@ -423,10 +426,10 @@ func enterContributionRegex(data Data) (Option[configdomain.ContributionRegex], 
 		return None[configdomain.ContributionRegex](), false, nil
 	}
 	return dialog.ContributionRegex(dialog.Args[configdomain.ContributionRegex]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ContributionRegex,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ContributionRegex,
+		Global:      data.Config.GitGlobal.ContributionRegex,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ContributionRegex,
 	})
 }
 
@@ -435,10 +438,10 @@ func enterDetached(data Data) (Option[configdomain.Detached], dialogdomain.Exit,
 		return None[configdomain.Detached](), false, nil
 	}
 	return dialog.SyncDetached(dialog.Args[configdomain.Detached]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.Detached,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.Detached,
+		Global:      data.Config.GitGlobal.Detached,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.Detached,
 	})
 }
 
@@ -447,10 +450,10 @@ func enterDevRemote(data Data) (Option[gitdomain.Remote], dialogdomain.Exit, err
 		return None[gitdomain.Remote](), false, nil
 	}
 	return dialog.DevRemote(data.Remotes, dialog.Args[gitdomain.Remote]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.DevRemote,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.DevRemote,
+		Global:      data.Config.GitGlobal.DevRemote,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.DevRemote,
 	})
 }
 
@@ -459,10 +462,10 @@ func enterFeatureRegex(data Data) (Option[configdomain.FeatureRegex], dialogdoma
 		return None[configdomain.FeatureRegex](), false, nil
 	}
 	return dialog.FeatureRegex(dialog.Args[configdomain.FeatureRegex]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.FeatureRegex,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.FeatureRegex,
+		Global:      data.Config.GitGlobal.FeatureRegex,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.FeatureRegex,
 	})
 }
 
@@ -471,10 +474,10 @@ func enterForgeType(data Data) (Option[forgedomain.ForgeType], dialogdomain.Exit
 		return None[forgedomain.ForgeType](), false, nil
 	}
 	return dialog.ForgeType(dialog.Args[forgedomain.ForgeType]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ForgeType,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ForgeType,
+		Global:      data.Config.GitGlobal.ForgeType,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ForgeType,
 	})
 }
 
@@ -483,10 +486,10 @@ func enterForgejoToken(data Data) (Option[forgedomain.ForgejoToken], dialogdomai
 		return None[forgedomain.ForgejoToken](), false, nil
 	}
 	return dialog.ForgejoToken(dialog.Args[forgedomain.ForgejoToken]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ForgejoToken,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ForgejoToken,
+		Global:      data.Config.GitGlobal.ForgejoToken,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ForgejoToken,
 	})
 }
 
@@ -495,10 +498,10 @@ func enterGiteaToken(data Data) (Option[forgedomain.GiteaToken], dialogdomain.Ex
 		return None[forgedomain.GiteaToken](), false, nil
 	}
 	return dialog.GiteaToken(dialog.Args[forgedomain.GiteaToken]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.GiteaToken,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.GiteaToken,
+		Global:      data.Config.GitGlobal.GiteaToken,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.GiteaToken,
 	})
 }
 
@@ -507,10 +510,10 @@ func enterGithubConnectorType(data Data) (Option[forgedomain.GithubConnectorType
 		return None[forgedomain.GithubConnectorType](), false, nil
 	}
 	return dialog.GithubConnectorType(dialog.Args[forgedomain.GithubConnectorType]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.GithubConnectorType,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.GithubConnectorType,
+		Global:      data.Config.GitGlobal.GithubConnectorType,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.GithubConnectorType,
 	})
 }
 
@@ -519,10 +522,10 @@ func enterGithubToken(data Data) (Option[forgedomain.GithubToken], dialogdomain.
 		return None[forgedomain.GithubToken](), false, nil
 	}
 	return dialog.GithubToken(dialog.Args[forgedomain.GithubToken]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.GithubToken,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.GithubToken,
+		Global:      data.Config.GitGlobal.GithubToken,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.GithubToken,
 	})
 }
 
@@ -531,10 +534,10 @@ func enterGitlabConnectorType(data Data) (Option[forgedomain.GitlabConnectorType
 		return None[forgedomain.GitlabConnectorType](), false, nil
 	}
 	return dialog.GitlabConnectorType(dialog.Args[forgedomain.GitlabConnectorType]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.GitlabConnectorType,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.GitlabConnectorType,
+		Global:      data.Config.GitGlobal.GitlabConnectorType,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.GitlabConnectorType,
 	})
 }
 
@@ -543,10 +546,10 @@ func enterGitlabToken(data Data) (Option[forgedomain.GitlabToken], dialogdomain.
 		return None[forgedomain.GitlabToken](), false, nil
 	}
 	return dialog.GitlabToken(dialog.Args[forgedomain.GitlabToken]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.GitlabToken,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.GitlabToken,
+		Global:      data.Config.GitGlobal.GitlabToken,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.GitlabToken,
 	})
 }
 
@@ -555,10 +558,10 @@ func enterIgnoreUncommitted(data Data) (Option[configdomain.IgnoreUncommitted], 
 		return None[configdomain.IgnoreUncommitted](), false, nil
 	}
 	return dialog.IgnoreUncommitted(dialog.Args[configdomain.IgnoreUncommitted]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.IgnoreUncommitted,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.IgnoreUncommitted,
+		Global:      data.Config.GitGlobal.IgnoreUncommitted,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.IgnoreUncommitted,
 	})
 }
 
@@ -570,8 +573,8 @@ func enterMainBranch(data Data) (dialog.MainBranchResult, dialogdomain.Exit, err
 		}, false, nil
 	}
 	return dialog.MainBranch(dialog.MainBranchArgs{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
 		Inputs:         data.Inputs,
+		Interactive:    data.Config.NormalConfig.Interactive,
 		Local:          data.Config.GitLocal.MainBranch,
 		LocalBranches:  data.LocalBranches,
 		StandardBranch: data.Git.StandardBranch(data.Backend),
@@ -584,10 +587,10 @@ func enterNewBranchType(data Data) (Option[configdomain.NewBranchType], dialogdo
 		return None[configdomain.NewBranchType](), false, nil
 	}
 	return dialog.NewBranchType(dialog.Args[configdomain.NewBranchType]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.NewBranchType,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.NewBranchType,
+		Global:      data.Config.GitGlobal.NewBranchType,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.NewBranchType,
 	})
 }
 
@@ -596,10 +599,10 @@ func enterObservedRegex(data Data) (Option[configdomain.ObservedRegex], dialogdo
 		return None[configdomain.ObservedRegex](), false, nil
 	}
 	return dialog.ObservedRegex(dialog.Args[configdomain.ObservedRegex]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ObservedRegex,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ObservedRegex,
+		Global:      data.Config.GitGlobal.ObservedRegex,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ObservedRegex,
 	})
 }
 
@@ -608,10 +611,10 @@ func enterOrder(data Data) (Option[configdomain.Order], dialogdomain.Exit, error
 		return None[configdomain.Order](), false, nil
 	}
 	return dialog.Order(dialog.Args[configdomain.Order]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.Order,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.Order,
+		Global:      data.Config.GitGlobal.Order,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.Order,
 	})
 }
 
@@ -620,10 +623,10 @@ func enterOriginHostName(data Data) (Option[configdomain.HostingOriginHostname],
 		return None[configdomain.HostingOriginHostname](), false, nil
 	}
 	return dialog.OriginHostname(dialog.Args[configdomain.HostingOriginHostname]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.HostingOriginHostname,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.HostingOriginHostname,
+		Global:      data.Config.GitGlobal.HostingOriginHostname,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.HostingOriginHostname,
 	})
 }
 
@@ -632,9 +635,9 @@ func enterPerennialBranches(data Data, mainBranch gitdomain.LocalBranchName) (gi
 		AppendAllMissing(data.Config.File.PerennialBranches).
 		AppendAllMissing(data.Config.GitGlobal.PerennialBranches)
 	return dialog.PerennialBranches(dialog.PerennialBranchesArgs{
-		DisplayDialogs:         data.Config.NormalConfig.DisplayDialogs,
 		ImmutableGitPerennials: immutablePerennials,
 		Inputs:                 data.Inputs,
+		Interactive:            data.Config.NormalConfig.Interactive,
 		LocalBranches:          data.LocalBranches,
 		LocalGitPerennials:     data.Config.GitLocal.PerennialBranches,
 		MainBranch:             mainBranch,
@@ -646,10 +649,10 @@ func enterPerennialRegex(data Data) (Option[configdomain.PerennialRegex], dialog
 		return None[configdomain.PerennialRegex](), false, nil
 	}
 	return dialog.PerennialRegex(dialog.Args[configdomain.PerennialRegex]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.PerennialRegex,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.PerennialRegex,
+		Global:      data.Config.GitGlobal.PerennialRegex,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.PerennialRegex,
 	})
 }
 
@@ -658,10 +661,10 @@ func enterProposalBreadcrumb(data Data) (Option[configdomain.ProposalBreadcrumb]
 		return None[configdomain.ProposalBreadcrumb](), false, nil
 	}
 	return dialog.ProposalBreadcrumb(dialog.Args[configdomain.ProposalBreadcrumb]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ProposalBreadcrumb,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ProposalBreadcrumb,
+		Global:      data.Config.GitGlobal.ProposalBreadcrumb,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ProposalBreadcrumb,
 	})
 }
 
@@ -670,10 +673,10 @@ func enterProposalBreadcrumbDirection(data Data) (Option[configdomain.ProposalBr
 		return None[configdomain.ProposalBreadcrumbDirection](), false, nil
 	}
 	return dialog.ProposalBreadcrumbDirection(dialog.Args[configdomain.ProposalBreadcrumbDirection]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ProposalBreadcrumbDirection,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ProposalBreadcrumbDirection,
+		Global:      data.Config.GitGlobal.ProposalBreadcrumbDirection,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ProposalBreadcrumbDirection,
 	})
 }
 
@@ -682,10 +685,10 @@ func enterPushBranches(data Data) (Option[configdomain.PushBranches], dialogdoma
 		return None[configdomain.PushBranches](), false, nil
 	}
 	return dialog.PushBranches(dialog.Args[configdomain.PushBranches]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.PushBranches,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.PushBranches,
+		Global:      data.Config.GitGlobal.PushBranches,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.PushBranches,
 	})
 }
 
@@ -694,10 +697,10 @@ func enterPushHook(data Data) (Option[configdomain.PushHook], dialogdomain.Exit,
 		return None[configdomain.PushHook](), false, nil
 	}
 	return dialog.PushHook(dialog.Args[configdomain.PushHook]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.PushHook,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.PushHook,
+		Global:      data.Config.GitGlobal.PushHook,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.PushHook,
 	})
 }
 
@@ -706,10 +709,10 @@ func enterShareNewBranches(data Data) (Option[configdomain.ShareNewBranches], di
 		return None[configdomain.ShareNewBranches](), false, nil
 	}
 	return dialog.ShareNewBranches(dialog.Args[configdomain.ShareNewBranches]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ShareNewBranches,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ShareNewBranches,
+		Global:      data.Config.GitGlobal.ShareNewBranches,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ShareNewBranches,
 	})
 }
 
@@ -718,10 +721,10 @@ func enterShipDeleteTrackingBranch(data Data) (Option[configdomain.ShipDeleteTra
 		return None[configdomain.ShipDeleteTrackingBranch](), false, nil
 	}
 	return dialog.ShipDeleteTrackingBranch(dialog.Args[configdomain.ShipDeleteTrackingBranch]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ShipDeleteTrackingBranch,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ShipDeleteTrackingBranch,
+		Global:      data.Config.GitGlobal.ShipDeleteTrackingBranch,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ShipDeleteTrackingBranch,
 	})
 }
 
@@ -730,10 +733,10 @@ func enterShipStrategy(data Data) (Option[configdomain.ShipStrategy], dialogdoma
 		return None[configdomain.ShipStrategy](), false, nil
 	}
 	return dialog.ShipStrategy(dialog.Args[configdomain.ShipStrategy]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.ShipStrategy,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.ShipStrategy,
+		Global:      data.Config.GitGlobal.ShipStrategy,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.ShipStrategy,
 	})
 }
 
@@ -742,10 +745,10 @@ func enterStash(data Data) (Option[configdomain.Stash], dialogdomain.Exit, error
 		return None[configdomain.Stash](), false, nil
 	}
 	return dialog.Stash(dialog.Args[configdomain.Stash]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.Stash,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.Stash,
+		Global:      data.Config.GitGlobal.Stash,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.Stash,
 	})
 }
 
@@ -754,10 +757,10 @@ func enterSyncFeatureStrategy(data Data) (Option[configdomain.SyncFeatureStrateg
 		return None[configdomain.SyncFeatureStrategy](), false, nil
 	}
 	return dialog.SyncFeatureStrategy(dialog.Args[configdomain.SyncFeatureStrategy]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.SyncFeatureStrategy,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.SyncFeatureStrategy,
+		Global:      data.Config.GitGlobal.SyncFeatureStrategy,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.SyncFeatureStrategy,
 	})
 }
 
@@ -766,10 +769,10 @@ func enterSyncPerennialStrategy(data Data) (Option[configdomain.SyncPerennialStr
 		return None[configdomain.SyncPerennialStrategy](), false, nil
 	}
 	return dialog.SyncPerennialStrategy(dialog.Args[configdomain.SyncPerennialStrategy]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.SyncPerennialStrategy,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.SyncPerennialStrategy,
+		Global:      data.Config.GitGlobal.SyncPerennialStrategy,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.SyncPerennialStrategy,
 	})
 }
 
@@ -778,10 +781,10 @@ func enterSyncPrototypeStrategy(data Data) (Option[configdomain.SyncPrototypeStr
 		return None[configdomain.SyncPrototypeStrategy](), false, nil
 	}
 	return dialog.SyncPrototypeStrategy(dialog.Args[configdomain.SyncPrototypeStrategy]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.SyncPrototypeStrategy,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.SyncPrototypeStrategy,
+		Global:      data.Config.GitGlobal.SyncPrototypeStrategy,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.SyncPrototypeStrategy,
 	})
 }
 
@@ -790,10 +793,10 @@ func enterSyncTags(data Data) (Option[configdomain.SyncTags], dialogdomain.Exit,
 		return None[configdomain.SyncTags](), false, nil
 	}
 	return dialog.SyncTags(dialog.Args[configdomain.SyncTags]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.SyncTags,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.SyncTags,
+		Global:      data.Config.GitGlobal.SyncTags,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.SyncTags,
 	})
 }
 
@@ -802,10 +805,10 @@ func enterSyncUpstream(data Data) (Option[configdomain.SyncUpstream], dialogdoma
 		return None[configdomain.SyncUpstream](), false, nil
 	}
 	return dialog.SyncUpstream(dialog.Args[configdomain.SyncUpstream]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.SyncUpstream,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.SyncUpstream,
+		Global:      data.Config.GitGlobal.SyncUpstream,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.SyncUpstream,
 	})
 }
 
@@ -834,10 +837,10 @@ func enterUnknownBranchType(data Data) (Option[configdomain.UnknownBranchType], 
 		return None[configdomain.UnknownBranchType](), false, nil
 	}
 	return dialog.UnknownBranchType(dialog.Args[configdomain.UnknownBranchType]{
-		DisplayDialogs: data.Config.NormalConfig.DisplayDialogs,
-		Global:         data.Config.GitGlobal.UnknownBranchType,
-		Inputs:         data.Inputs,
-		Local:          data.Config.GitLocal.UnknownBranchType,
+		Global:      data.Config.GitGlobal.UnknownBranchType,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.UnknownBranchType,
 	})
 }
 
@@ -874,7 +877,7 @@ func testForgeAuth(args testForgeAuthArgs) (configdomain.ProgramFlow, dialogdoma
 		Backend:              args.backend,
 		BitbucketAppPassword: args.bitbucketAppPassword,
 		BitbucketUsername:    args.bitbucketUsername,
-		Browser:              None[configdomain.Browser](),
+		Browser:              None[browserdomain.Browser](),
 		ConfigDir:            args.configDir,
 		ForgeType:            args.forgeTypeOpt,
 		ForgejoToken:         args.forgejoToken,
@@ -884,6 +887,7 @@ func testForgeAuth(args testForgeAuthArgs) (configdomain.ProgramFlow, dialogdoma
 		GithubToken:          args.githubToken,
 		GitlabConnectorType:  args.gitlabConnectorType,
 		GitlabToken:          args.gitlabToken,
+		Headless:             args.headless,
 		Log:                  print.Logger{},
 		RemoteURL:            args.devURL,
 	})
@@ -897,13 +901,13 @@ func testForgeAuth(args testForgeAuthArgs) (configdomain.ProgramFlow, dialogdoma
 	if credentialsVerifier, canVerifyCredentials := connector.(forgedomain.CredentialVerifier); canVerifyCredentials {
 		verifyResult := credentialsVerifier.VerifyCredentials()
 		if verifyResult.AuthenticationError != nil {
-			return dialog.CredentialsNoAccess(verifyResult.AuthenticationError, args.inputs, args.displayDialogs)
+			return dialog.CredentialsNoAccess(verifyResult.AuthenticationError, args.inputs, args.interactive)
 		}
 		if user, hasUser := verifyResult.AuthenticatedUser.Get(); hasUser {
 			fmt.Printf(messages.CredentialsForgeUserName, dialogcomponents.FormattedSelection(user, false))
 		}
 		if verifyResult.AuthorizationError != nil {
-			return dialog.CredentialsNoProposalAccess(verifyResult.AuthorizationError, args.inputs, args.displayDialogs)
+			return dialog.CredentialsNoProposalAccess(verifyResult.AuthorizationError, args.inputs, args.interactive)
 		}
 		fmt.Println(messages.CredentialsAccess)
 	}
@@ -916,7 +920,6 @@ type testForgeAuthArgs struct {
 	bitbucketUsername    Option[forgedomain.BitbucketUsername]
 	configDir            configdomain.RepoConfigDir
 	devURL               Option[giturl.Parts]
-	displayDialogs       configdomain.DisplayDialogs
 	forgeTypeOpt         Option[forgedomain.ForgeType]
 	forgejoToken         Option[forgedomain.ForgejoToken]
 	giteaToken           Option[forgedomain.GiteaToken]
@@ -924,7 +927,9 @@ type testForgeAuthArgs struct {
 	githubToken          Option[forgedomain.GithubToken]
 	gitlabConnectorType  Option[forgedomain.GitlabConnectorType]
 	gitlabToken          Option[forgedomain.GitlabToken]
+	headless             configdomain.Headless
 	inputs               dialogcomponents.Inputs
+	interactive          configdomain.Interactive
 	remoteURL            Option[giturl.Parts]
 }
 
@@ -935,19 +940,19 @@ func tokenScopeDialog(args enterTokenScopeArgs) (configdomain.ConfigScope, dialo
 			return configdomain.ConfigScopeLocal, false, nil
 		case forgedomain.ForgeTypeBitbucket, forgedomain.ForgeTypeBitbucketDatacenter:
 			existingScope := determineExistingScope(args.data.Snapshot, configdomain.KeyBitbucketUsername, args.data.Config.NormalConfig.BitbucketUsername)
-			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.DisplayDialogs)
+			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.Interactive)
 		case forgedomain.ForgeTypeForgejo:
 			existingScope := determineExistingScope(args.data.Snapshot, configdomain.KeyForgejoToken, args.data.Config.NormalConfig.ForgejoToken)
-			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.DisplayDialogs)
+			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.Interactive)
 		case forgedomain.ForgeTypeGitea:
 			existingScope := determineExistingScope(args.data.Snapshot, configdomain.KeyGiteaToken, args.data.Config.NormalConfig.GiteaToken)
-			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.DisplayDialogs)
+			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.Interactive)
 		case forgedomain.ForgeTypeGithub:
 			existingScope := determineExistingScope(args.data.Snapshot, configdomain.KeyGithubToken, args.data.Config.NormalConfig.GithubToken)
-			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.DisplayDialogs)
+			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.Interactive)
 		case forgedomain.ForgeTypeGitlab:
 			existingScope := determineExistingScope(args.data.Snapshot, configdomain.KeyGitlabToken, args.data.Config.NormalConfig.GitlabToken)
-			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.DisplayDialogs)
+			return dialog.TokenScope(existingScope, args.inputs, args.data.Config.NormalConfig.Interactive)
 		}
 	}
 	return configdomain.ConfigScopeLocal, false, nil

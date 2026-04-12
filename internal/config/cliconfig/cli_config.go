@@ -1,6 +1,7 @@
 package cliconfig
 
 import (
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
@@ -10,9 +11,11 @@ import (
 type NewArgs struct {
 	AutoResolve       Option[configdomain.AutoResolve]
 	AutoSync          Option[configdomain.AutoSync]
+	Browser           Option[browserdomain.Browser]
 	Detached          Option[configdomain.Detached]
 	DisplayTypes      Option[configdomain.DisplayTypes]
 	DryRun            Option[configdomain.DryRun]
+	Headless          Option[configdomain.Headless]
 	IgnoreUncommitted Option[configdomain.IgnoreUncommitted]
 	Order             Option[configdomain.Order]
 	PushBranches      Option[configdomain.PushBranches]
@@ -29,12 +32,12 @@ func New(args NewArgs) configdomain.PartialConfig {
 		BitbucketUsername:           None[forgedomain.BitbucketUsername](),
 		BranchPrefix:                None[configdomain.BranchPrefix](),
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
-		Browser:                     None[configdomain.Browser](),
+		Browser:                     args.Browser,
 		ForgejoToken:                None[forgedomain.ForgejoToken](),
 		ContributionRegex:           None[configdomain.ContributionRegex](),
 		Detached:                    args.Detached,
 		DevRemote:                   None[gitdomain.Remote](),
-		DisplayDialogs:              None[configdomain.DisplayDialogs](),
+		Interactive:                 None[configdomain.Interactive](),
 		DisplayTypes:                args.DisplayTypes,
 		DryRun:                      args.DryRun,
 		FeatureRegex:                None[configdomain.FeatureRegex](),
@@ -46,6 +49,7 @@ func New(args NewArgs) configdomain.PartialConfig {
 		GitUserEmail:                None[gitdomain.GitUserEmail](),
 		GitUserName:                 None[gitdomain.GitUserName](),
 		GiteaToken:                  None[forgedomain.GiteaToken](),
+		Headless:                    args.Headless,
 		HostingOriginHostname:       None[configdomain.HostingOriginHostname](),
 		Lineage:                     configdomain.NewLineage(),
 		MainBranch:                  None[gitdomain.LocalBranchName](),

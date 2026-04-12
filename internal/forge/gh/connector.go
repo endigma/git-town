@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/git-town/git-town/v22/internal/cli/print"
+	"github.com/git-town/git-town/v22/internal/config/configdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/forge/github"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
@@ -29,6 +30,7 @@ var (
 type Connector struct {
 	Backend  subshelldomain.Querier
 	Frontend subshelldomain.Runner
+	Headless configdomain.Headless
 	Log      print.Logger
 }
 
@@ -55,15 +57,15 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 	if err := self.Frontend.Run("gh", args...); err != nil {
 		return err
 	}
-	// check if the proposal exists
 	proposal, err := self.FindProposal(data.Branch, data.ParentBranch)
-	if err != nil {
+	if err != nil || proposal.IsNone() {
 		return err
 	}
-	if proposal.IsNone() {
-		return nil
+	args = []string{"pr", "view"}
+	if !self.Headless {
+		args = append(args, "--web")
 	}
-	return self.Frontend.Run("gh", "pr", "view", "--web")
+	return self.Frontend.Run("gh", args...)
 }
 
 func (self Connector) DefaultProposalMessage(data forgedomain.ProposalData) string {

@@ -7,6 +7,7 @@ import (
 	"os"
 	"regexp"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/cli/dialog"
 	"github.com/git-town/git-town/v22/internal/cli/dialog/dialogcomponents"
 	"github.com/git-town/git-town/v22/internal/cli/flags"
@@ -96,9 +97,11 @@ func hackCmd() *cobra.Command {
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       autoResolve,
 				AutoSync:          sync,
+				Browser:           None[browserdomain.Browser](),
 				Detached:          detached,
 				DisplayTypes:      None[configdomain.DisplayTypes](),
 				DryRun:            dryRun,
+				Headless:          None[configdomain.Headless](),
 				IgnoreUncommitted: None[configdomain.IgnoreUncommitted](),
 				Order:             None[configdomain.Order](),
 				PushBranches:      None[configdomain.PushBranches](),
@@ -229,6 +232,7 @@ func determineHackData(args hackArgs, repo execute.OpenRepoResult) (appendFeatur
 		GithubToken:          config.GithubToken,
 		GitlabConnectorType:  config.GitlabConnectorType,
 		GitlabToken:          config.GitlabToken,
+		Headless:             config.Headless,
 		Log:                  print.Logger{},
 		RemoteURL:            config.DevURL(repo.Backend),
 	})
@@ -359,7 +363,6 @@ func determineHackData(args hackArgs, repo execute.OpenRepoResult) (appendFeatur
 			CurrentBranch:      None[gitdomain.LocalBranchName](),
 			Cursor:             1, // select the "main branch" entry, below the "make perennial" entry
 			DisplayBranchTypes: validatedConfig.NormalConfig.DisplayTypes,
-			DisplayDialogs:     validatedConfig.NormalConfig.DisplayDialogs,
 			EntryData: dialog.EntryData{
 				EntriesAll:      entriesAll,
 				EntriesLocal:    entriesLocal,
@@ -367,6 +370,7 @@ func determineHackData(args hackArgs, repo execute.OpenRepoResult) (appendFeatur
 			},
 			InputName:          fmt.Sprintf("parent-branch-for-%q", initialBranch),
 			Inputs:             inputs,
+			Interactive:        validatedConfig.NormalConfig.Interactive,
 			Title:              Some(fmt.Sprintf(messages.ParentBranchTitle, initialBranch)),
 			UncommittedChanges: false,
 		})
@@ -385,7 +389,7 @@ func determineHackData(args hackArgs, repo execute.OpenRepoResult) (appendFeatur
 		if err != nil {
 			return emptyResult, configdomain.ProgramFlowExit, err
 		}
-		commitsToBeam, exit, err = dialog.CommitsToBeam(commitsInBranch, targetBranch, repo.Git, repo.Backend, inputs, validatedConfig.NormalConfig.DisplayDialogs)
+		commitsToBeam, exit, err = dialog.CommitsToBeam(commitsInBranch, targetBranch, repo.Git, repo.Backend, inputs, validatedConfig.NormalConfig.Interactive)
 		if err != nil || exit {
 			return emptyResult, configdomain.ProgramFlowExit, err
 		}

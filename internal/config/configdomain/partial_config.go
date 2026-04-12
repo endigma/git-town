@@ -1,6 +1,7 @@
 package configdomain
 
 import (
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v22/internal/git/gitdomain"
 	"github.com/git-town/git-town/v22/internal/gohacks/mapstools"
@@ -23,11 +24,10 @@ type PartialConfig struct {
 	BitbucketUsername           Option[forgedomain.BitbucketUsername]
 	BranchPrefix                Option[BranchPrefix]
 	BranchTypeOverrides         BranchTypeOverrides
-	Browser                     Option[Browser]
+	Browser                     Option[browserdomain.Browser]
 	ContributionRegex           Option[ContributionRegex]
 	Detached                    Option[Detached]
 	DevRemote                   Option[gitdomain.Remote]
-	DisplayDialogs              Option[DisplayDialogs]
 	DisplayTypes                Option[DisplayTypes]
 	DryRun                      Option[DryRun]
 	FeatureRegex                Option[FeatureRegex]
@@ -40,8 +40,10 @@ type PartialConfig struct {
 	GithubToken                 Option[forgedomain.GithubToken]
 	GitlabConnectorType         Option[forgedomain.GitlabConnectorType]
 	GitlabToken                 Option[forgedomain.GitlabToken]
+	Headless                    Option[Headless]
 	HostingOriginHostname       Option[HostingOriginHostname]
 	IgnoreUncommitted           Option[IgnoreUncommitted]
+	Interactive                 Option[Interactive]
 	Lineage                     Lineage
 	MainBranch                  Option[gitdomain.LocalBranchName]
 	NewBranchType               Option[NewBranchType]
@@ -89,7 +91,6 @@ func (self PartialConfig) Merge(other PartialConfig) PartialConfig {
 		ContributionRegex:           other.ContributionRegex.Or(self.ContributionRegex),
 		Detached:                    other.Detached.Or(self.Detached),
 		DevRemote:                   other.DevRemote.Or(self.DevRemote),
-		DisplayDialogs:              other.DisplayDialogs.Or(self.DisplayDialogs),
 		DisplayTypes:                other.DisplayTypes.Or(self.DisplayTypes),
 		DryRun:                      other.DryRun.Or(self.DryRun),
 		FeatureRegex:                other.FeatureRegex.Or(self.FeatureRegex),
@@ -102,8 +103,10 @@ func (self PartialConfig) Merge(other PartialConfig) PartialConfig {
 		GithubToken:                 other.GithubToken.Or(self.GithubToken),
 		GitlabConnectorType:         other.GitlabConnectorType.Or(self.GitlabConnectorType),
 		GitlabToken:                 other.GitlabToken.Or(self.GitlabToken),
+		Headless:                    other.Headless.Or(self.Headless),
 		HostingOriginHostname:       other.HostingOriginHostname.Or(self.HostingOriginHostname),
 		IgnoreUncommitted:           other.IgnoreUncommitted.Or(self.IgnoreUncommitted),
+		Interactive:                 other.Interactive.Or(self.Interactive),
 		Lineage:                     other.Lineage.Merge(self.Lineage),
 		MainBranch:                  other.MainBranch.Or(self.MainBranch),
 		NewBranchType:               other.NewBranchType.Or(self.NewBranchType),

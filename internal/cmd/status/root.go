@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/git-town/git-town/v22/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v22/internal/cli"
 	"github.com/git-town/git-town/v22/internal/cli/flags"
 	"github.com/git-town/git-town/v22/internal/cli/print"
@@ -39,9 +40,11 @@ func RootCommand() *cobra.Command {
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
 				AutoSync:          None[configdomain.AutoSync](),
+				Browser:           None[browserdomain.Browser](),
 				Detached:          None[configdomain.Detached](),
 				DisplayTypes:      None[configdomain.DisplayTypes](),
 				DryRun:            None[configdomain.DryRun](),
+				Headless:          None[configdomain.Headless](),
 				IgnoreUncommitted: None[configdomain.IgnoreUncommitted](),
 				Order:             None[configdomain.Order](),
 				PushBranches:      None[configdomain.PushBranches](),
@@ -129,18 +132,18 @@ func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pendi
 		}
 		return
 	}
-	timeDiff := time.Since(unfinishedDetails.EndTime)
-	fmt.Printf(messages.PreviousCommandProblem, state.Command, timeDiff)
+	if hasUnfinishedDetails {
+		timeDiff := time.Since(unfinishedDetails.EndTime)
+		fmt.Printf(messages.PreviousCommandProblem, state.Command, timeDiff)
+	}
 	if state.HasAbortProgram() {
 		fmt.Println(messages.UndoMessage)
 	}
 	if state.HasRunProgram() {
 		fmt.Println(messages.ContinueMessage)
 	}
-	if hasUnfinishedDetails {
-		if unfinishedDetails.CanSkip {
-			fmt.Println(messages.SkipMessage)
-		}
+	if hasUnfinishedDetails && unfinishedDetails.CanSkip {
+		fmt.Println(messages.SkipMessage)
 	}
 }
 
